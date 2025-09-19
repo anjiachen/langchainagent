@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: langgraph-agent
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT
+    # 请在 Render 控制台中配置以下环境变量（不要把密钥写进仓库）：
+    # - MOONSHOT_API_KEY
+    # - BOCHA_API_KEY
+    # - QA_API_KEY
