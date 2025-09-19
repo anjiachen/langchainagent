@@ -26,31 +26,36 @@ st.title("🤖 自主规划 Agent（LangGraph + Moonshot + Tools）")
 
 with st.sidebar:
     st.markdown("**使用说明**：")
-    st.markdown("- 输入问题后点击“开始执行”\n- 页面将实时展示：思考/规划、工具调用、执行进度、最终回答")
+    st.markdown("- 输入问题后点击“开始执行”或直接回车\n- 页面将实时展示：思考/规划、工具调用、执行进度、最终回答")
 
-question = st.text_input("请输入你的问题：", value="今天北京天气有哪些重要新闻？")
-run = st.button("开始执行", type="primary")
+with st.form("ask_form"):
+    question = st.text_input("请输入你的问题：", value="")
+    submitted = st.form_submit_button("开始执行")
 
-if run and question.strip():
-    app = _get_app()
+# 永远渲染占位，避免页面空白
+thinking_box = st.empty()
+tool_box = st.empty()
+result_box = st.empty()
 
-    thinking_box = st.empty()
-    tool_box = st.empty()
-    result_box = st.empty()
-
-    with st.spinner("智能体正在思考与规划…"):
-        current_tool_name = None
-        for event in iter_agent_trace(app, question):
-            etype = event.get("type")
-            if etype == "thinking":
-                thinking_box.markdown(f"### 思考/规划\n{event.get('content','')}")
-            elif etype == "tool_call":
-                current_tool_name = event.get("name")
-                tool_box.markdown(f"### 计划调用工具\n- 正在调用：`{current_tool_name}`，等待结果…")
-                result_box.info(f"等待 `{current_tool_name}` 返回结果…")
-            elif etype == "tool_result":
-                tool_name = event.get("name") or current_tool_name or "工具"
-                result_box.success(f"`{tool_name}` 执行完成，结果已处理。")
-            elif etype == "final":
-                st.success("执行完成")
-                st.markdown(f"### 最终回答\n{event.get('content','')}")
+if submitted and question.strip():
+    try:
+        app = _get_app()
+        with st.spinner("智能体正在思考与规划…"):
+            current_tool_name = None
+            for event in iter_agent_trace(app, question):
+                etype = event.get("type")
+                if etype == "thinking":
+                    thinking_box.markdown(f"### 思考/规划\n{event.get('content','')}")
+                elif etype == "tool_call":
+                    current_tool_name = event.get("name")
+                    tool_box.markdown(f"### 计划调用工具\n- 正在调用：`{current_tool_name}`，等待结果…")
+                    result_box.info(f"等待 `{current_tool_name}` 返回结果…")
+                elif etype == "tool_result":
+                    tool_name = event.get("name") or current_tool_name or "工具"
+                    result_box.success(f"`{tool_name}` 执行完成，结果已处理。")
+                elif etype == "final":
+                    st.success("执行完成")
+                    st.markdown(f"### 最终回答\n{event.get('content','')}")
+    except Exception as e:
+        st.error("运行出错，请稍后重试或检查网络。")
+        st.exception(e)
