@@ -1,6 +1,6 @@
 from typing import Iterable, Dict, Any, Generator, List
+from functools import lru_cache
 
-from langchain_openai import ChatOpenAI
 from langgraph.prebuilt import create_react_agent
 
 from src.config import settings
@@ -17,7 +17,11 @@ SYSTEM_PROMPT = (
 )
 
 
-def build_agent():
+@lru_cache(maxsize=1)
+def _cached_agent():
+    # 惰性导入，降低模块导入时的开销
+    from langchain_openai import ChatOpenAI
+
     llm = ChatOpenAI(
         model=settings.moonshot_model,
         base_url=settings.moonshot_base_url,
@@ -27,6 +31,10 @@ def build_agent():
     tools = [bocha_search, domain_qa]
     app = create_react_agent(llm, tools=tools, prompt=SYSTEM_PROMPT)
     return app
+
+
+def build_agent():
+    return _cached_agent()
 
 
 def run_agent(app, question: str, stream: bool = True) -> str:

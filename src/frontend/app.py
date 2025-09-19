@@ -12,6 +12,16 @@ from src.agent.agent import build_agent, iter_agent_trace
 
 st.set_page_config(page_title="自主规划 Agent", page_icon="🤖", layout="centered")
 
+@st.cache_resource(show_spinner=False)
+def _get_app():
+    return build_agent()
+
+# 预热一次，降低首次等待
+try:
+    _ = _get_app()
+except Exception:
+    pass
+
 st.title("🤖 自主规划 Agent（LangGraph + Moonshot + Tools）")
 
 with st.sidebar:
@@ -22,7 +32,7 @@ question = st.text_input("请输入你的问题：", value="今天北京天气�
 run = st.button("开始执行", type="primary")
 
 if run and question.strip():
-    app = build_agent()
+    app = _get_app()
 
     thinking_box = st.empty()
     tool_box = st.empty()
@@ -35,13 +45,10 @@ if run and question.strip():
             if etype == "thinking":
                 thinking_box.markdown(f"### 思考/规划\n{event.get('content','')}")
             elif etype == "tool_call":
-                # 仅显示计划调用的工具名，不展示参数
                 current_tool_name = event.get("name")
                 tool_box.markdown(f"### 计划调用工具\n- 正在调用：`{current_tool_name}`，等待结果…")
-                # 显示等待状态
                 result_box.info(f"等待 `{current_tool_name}` 返回结果…")
             elif etype == "tool_result":
-                # 不展示返回内容，仅显示完成状态
                 tool_name = event.get("name") or current_tool_name or "工具"
                 result_box.success(f"`{tool_name}` 执行完成，结果已处理。")
             elif etype == "final":

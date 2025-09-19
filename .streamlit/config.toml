@@ -1,0 +1,23 @@
+[server]
+headless = true
+port = 8501
+address = "0.0.0.0"
+maxUploadSize = 50
+
+[client]
+showErrorDetails = true
+
+[runner]
+fastReruns = true
+magicEnabled = false
+installTracer = false
+
+[theme]
+base = "light"
+
+[browser]
+serverAddress = "0.0.0.0"
+serverPort = 8501
+
+[logger]
+level = "info"

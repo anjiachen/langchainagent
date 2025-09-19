@@ -15,10 +15,10 @@ class BochaSearchClient:
         self,
         query: str,
         freshness: str = "noLimit",
-        count: int = 10,
+        count: int = 5,
         answer: bool = False,
         stream: bool = False,
-        timeout: int = 20,
+        timeout: int = 12,
     ) -> Dict[str, Any]:
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -41,12 +41,12 @@ _client = BochaSearchClient(settings.bocha_api_key, settings.bocha_base_url)
 
 
 @tool("bocha_search")
-def bocha_search(query: str, count: int = 10, freshness: str = "noLimit") -> str:
+def bocha_search(query: str, count: int = 5, freshness: str = "noLimit") -> str:
     """联网搜索网页资讯。适用于需要最新信息、事实核验、新闻或站点检索的场景。
 
     参数：
     - query: 搜索关键词或问题
-    - count: 结果条数上限（默认 10）
+    - count: 结果条数上限（默认 5）
     - freshness: 时效性过滤，如 noLimit、day、week、month
     返回：JSON 字符串，包含搜索接口的原始响应，便于后续解析与引用。
     """

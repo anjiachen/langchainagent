@@ -25,7 +25,7 @@ class QAToolClient:
             ],
             "variables": {},
         }
-        with httpx.Client(timeout=30) as client:
+        with httpx.Client(timeout=12) as client:
             resp = client.post(self.base_url, headers=headers, json=payload)
             resp.raise_for_status()
             data = resp.json()
@@ -40,7 +40,7 @@ _client = QAToolClient(settings.qa_api_key, settings.qa_base_url)
 
 @tool("domain_qa")
 def domain_qa(question: str) -> str:
-    """领域问答接口。适合对给定问题进行直接问答归纳，总结与解析。当用户的问题不涉及实时性，而是普通知识性问题时，可以调用该工具。
+    """领域问答接口。适合对给定问题进行直接问答归纳，总结与解析。
 
     参数：
     - question: 用户问题
